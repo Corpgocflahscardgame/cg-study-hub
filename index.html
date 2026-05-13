@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CG Study Hub – CBS Corporate Governance</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#e8eaf0;min-height:100vh;font-size:14px}
+.app-header{padding:24px 24px 0;text-align:center}
+.app-header h1{font-size:1.05rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a0a8c0}
+.app-header p{font-size:.72rem;color:#3a3f5c;margin-top:3px}
+.tab-nav{display:flex;gap:6px;padding:18px 16px 0;justify-content:center;flex-wrap:wrap}
+.tab-btn{background:#1a1d2e;border:1px solid #2a2f4a;color:#555d7a;padding:8px 18px;border-radius:9px;cursor:pointer;font-size:.8rem;font-weight:600;letter-spacing:.02em;transition:all .18s}
+.tab-btn:hover{background:#1e2235;color:#a0a8c0}
+.tab-btn.active{background:#6366f1;border-color:#6366f1;color:#fff}
+.tab-content{display:none;padding:18px 14px}
+.tab-content.active{display:flex;flex-direction:column}
+/* SPLIT LAYOUT */
+.split-layout{display:flex;gap:14px;align-items:flex-start;max-width:1100px;margin:0 auto;width:100%}
+/* SIDEBAR */
+.sidebar{width:230px;flex-shrink:0;background:#13161f;border:1px solid #1e2235;border-radius:14px;padding:12px;max-height:82vh;overflow-y:auto}
+.sidebar-title{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#555d7a;margin-bottom:8px}
+.group-header{display:flex;align-items:center;gap:5px;padding:6px 5px;border-radius:7px}
+.group-cb{width:13px;height:13px;accent-color:#6366f1;cursor:pointer;flex-shrink:0}
+.group-name{flex:1;font-size:.75rem;color:#c4c9e0;font-weight:500;line-height:1.3;cursor:pointer}
+.group-expand{background:none;border:none;color:#555d7a;cursor:pointer;font-size:.7rem;padding:1px 3px;border-radius:4px}
+.group-expand:hover{color:#a0a8c0}
+.group-cards{padding-left:18px;margin-bottom:2px}
+.card-row{display:flex;align-items:flex-start;gap:5px;padding:3px 4px;border-radius:5px;cursor:pointer}
+.card-row:hover{background:#1a1d2e}
+.card-cb{width:11px;height:11px;accent-color:#8b5cf6;cursor:pointer;flex-shrink:0;margin-top:2px}
+.card-lbl{font-size:.7rem;color:#7a80a0;line-height:1.3}
+.sidebar-actions{display:flex;gap:5px;margin-bottom:8px}
+.sb-btn{flex:1;background:#1a1d2e;border:1px solid #2a2f4a;color:#6366f1;padding:4px;border-radius:6px;font-size:.68rem;font-weight:700;cursor:pointer;transition:all .15s}
+.sb-btn:hover{background:#252a40;color:#818cf8}
+/* MAIN AREA */
+.main-area{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.deck-empty{text-align:center;padding:60px 20px;color:#3a3f5c;font-size:.9rem;line-height:1.6}
+/* PROGRESS BAR */
+.progress-wrap{width:100%;max-width:520px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.progress-bar{flex:1;height:3px;background:#1e2235;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#6366f1,#8b5cf6);border-radius:99px;transition:width .35s}
+.progress-label{font-size:.7rem;color:#555d7a;white-space:nowrap}
+/* FLASHCARD */
+.scene{width:100%;max-width:520px;height:250px;perspective:1000px;cursor:pointer;margin-bottom:18px}
+.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.card.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 30px;text-align:center}
+.card-front{background:linear-gradient(135deg,#1a1d2e,#1e2235);border:1px solid #2a2f4a;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.card-back{background:linear-gradient(135deg,#1a1f3a,#1e2445);border:1px solid #2e3560;box-shadow:0 6px 24px rgba(0,0,0,.35);transform:rotateY(180deg)}
+.card-lbl-badge{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6366f1;margin-bottom:10px}
+.card-back .card-lbl-badge{color:#8b5cf6}
+.card-term{font-size:1.35rem;font-weight:700;color:#e8eaf0;line-height:1.25}
+.card-def{font-size:.86rem;color:#c4c9e0;line-height:1.6}
+.card-hint{font-size:.62rem;color:#2a2f4a;margin-top:14px}
+.cat-badge{position:absolute;top:10px;right:12px;font-size:.58rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:#1a1d2e;border:1px solid #2a2f4a;color:#555d7a}
+.status-badge-card{position:absolute;top:10px;left:12px;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:99px}
+.sbadge-known{background:#14532d;color:#86efac;border:1px solid #22c55e}
+.sbadge-needs{background:#422006;color:#fcd34d;border:1px solid #d97706}
+.sbadge-failed{background:#450a0a;color:#fca5a5;border:1px solid #dc2626}
+/* BUTTONS */
+.controls{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:center}
+.btn-nav{background:#1e2235;color:#a0a8c0;border:1px solid #2a2f4a;width:40px;height:38px;font-size:1rem;display:flex;align-items:center;justify-content:center;border-radius:9px;cursor:pointer;transition:all .18s;flex-shrink:0}
+.btn-nav:hover{background:#252a40;color:#e8eaf0}
+.btn-nav:disabled{opacity:.2;cursor:not-allowed}
+.btn-known{background:#0d2a1a;color:#4ade80;border:1px solid #1a4a2e;padding:0 14px;height:38px;font-size:.78rem;font-weight:700;border-radius:9px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.btn-known:hover,.btn-known.active{background:#14532d;border-color:#22c55e;color:#86efac}
+.btn-needs{background:#1c1000;color:#fbbf24;border:1px solid #3d2400;padding:0 14px;height:38px;font-size:.78rem;font-weight:700;border-radius:9px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.btn-needs:hover,.btn-needs.active{background:#422006;border-color:#d97706;color:#fcd34d}
+.btn-failed{background:#1a0000;color:#f87171;border:1px solid #3d0000;padding:0 14px;height:38px;font-size:.78rem;font-weight:700;border-radius:9px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.btn-failed:hover,.btn-failed.active{background:#450a0a;border-color:#dc2626;color:#fca5a5}
+.btn-secondary{background:#1e2235;border:1px solid #2a2f4a;color:#6366f1;padding:0 14px;height:34px;font-size:.75rem;font-weight:600;border-radius:9px;cursor:pointer;transition:all .18s}
+.btn-secondary:hover{background:#252a40}
+.btn-danger{background:#1e2235;border:1px solid #2a2f4a;color:#f87171;padding:0 14px;height:34px;font-size:.75rem;font-weight:600;border-radius:9px;cursor:pointer}
+/* DECK STATS */
+.deck-stats{display:flex;gap:18px}
+.stat{display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat-num{font-size:1.15rem;font-weight:700}
+.stat-lbl{font-size:.6rem;color:#555d7a;text-transform:uppercase;letter-spacing:.08em}
+.stat-known .stat-num{color:#4ade80}
+.stat-needs .stat-num{color:#fbbf24}
+.stat-failed .stat-num{color:#f87171}
+.stat-unseen .stat-num{color:#a0a8c0}
+/* OVERVIEW */
+.overview-layout{max-width:680px;margin:0 auto;width:100%}
+.ov-selector{display:flex;gap:7px;margin-bottom:22px;flex-wrap:wrap}
+.ov-btn{background:#1a1d2e;border:1px solid #2a2f4a;color:#555d7a;padding:7px 14px;border-radius:9px;cursor:pointer;font-size:.78rem;font-weight:600;transition:all .18s}
+.ov-btn:hover{background:#1e2235;color:#a0a8c0}
+.ov-btn.active{background:#1a1f3a;border-color:#6366f1;color:#818cf8}
+.ov-card{background:linear-gradient(135deg,#13161f,#161a27);border:1px solid #1e2235;border-radius:18px;padding:28px 32px;margin-bottom:18px;min-height:180px;display:flex;flex-direction:column;gap:14px}
+.ov-step-label{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#555d7a;margin-bottom:4px}
+.ov-step-value{font-size:.92rem;color:#c4c9e0;line-height:1.5;padding:10px 14px;background:#0f1117;border-radius:9px;border:1px solid #1e2235;transition:filter .3s}
+.ov-step-value.hidden{filter:blur(6px);cursor:pointer;user-select:none;color:#6a70a0}
+.ov-concept-title{font-size:1.3rem;font-weight:700;color:#e8eaf0}
+.ov-progress{font-size:.7rem;color:#555d7a;margin-bottom:4px}
+.ov-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn-reveal{background:linear-gradient(135deg,#312e81,#4338ca);border:none;color:#e0e7ff;padding:9px 22px;border-radius:10px;font-size:.83rem;font-weight:600;cursor:pointer;transition:opacity .18s}
+.btn-reveal:hover{opacity:.88}
+.btn-ov-back{background:#1e2235;border:1px solid #2a2f4a;color:#a0a8c0;padding:9px 18px;border-radius:10px;font-size:.8rem;font-weight:600;cursor:pointer}
+.step-dots{display:flex;gap:5px;align-items:center;margin-left:auto}
+.dot{width:7px;height:7px;border-radius:50%;background:#1e2235;border:1px solid #2a2f4a;transition:all .25s}
+.dot.done{background:#6366f1;border-color:#6366f1}
+/* ── STATS TAB ── */
+.stats-layout{max-width:900px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:28px}
+.stats-section{background:#13161f;border:1px solid #1e2235;border-radius:16px;padding:22px 24px}
+.stats-section-title{font-size:.85rem;font-weight:700;color:#a0a8c0;letter-spacing:.04em;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.stats-section-title span{font-size:.7rem;font-weight:500;color:#555d7a}
+/* stacked bar */
+.sbar-wrap{height:10px;border-radius:99px;overflow:hidden;background:#1e2235;display:flex;margin:6px 0 10px}
+.sbar-known{background:#4ade80;height:100%;transition:width .4s}
+.sbar-needs{background:#fbbf24;height:100%;transition:width .4s}
+.sbar-failed{background:#f87171;height:100%;transition:width .4s}
+.sbar-unseen{background:#2a2f4a;height:100%;transition:width .4s}
+.sbar-legend{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sbar-key{display:flex;align-items:center;gap:4px;font-size:.65rem;color:#7a80a0}
+.sbar-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+/* group rows */
+.stat-group-row{padding:10px 0;border-bottom:1px solid #1e2235}
+.stat-group-row:last-child{border-bottom:none}
+.stat-group-header{display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:4px}
+.stat-group-name{font-size:.78rem;color:#c4c9e0;font-weight:500;flex:1}
+.stat-group-nums{font-size:.68rem;color:#555d7a;white-space:nowrap}
+.stat-group-expand{background:none;border:none;color:#555d7a;cursor:pointer;font-size:.68rem}
+.stat-cards-list{padding-left:12px;padding-top:6px;display:flex;flex-direction:column;gap:3px}
+.stat-card-item{display:flex;align-items:center;gap:6px;padding:3px 0}
+.stat-card-name{font-size:.7rem;color:#7a80a0;flex:1}
+.sbadge{font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:99px}
+.sbadge-known{background:#14532d;color:#86efac;border:1px solid #166534}
+.sbadge-needs{background:#422006;color:#fcd34d;border:1px solid #92400e}
+.sbadge-failed{background:#450a0a;color:#fca5a5;border:1px solid #7f1d1d}
+.sbadge-unseen{background:#1e2235;color:#555d7a;border:1px solid #2a2f4a}
+/* Overview stats */
+.ov-stat-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1e2235}
+.ov-stat-row:last-child{border-bottom:none}
+.ov-stat-name{font-size:.78rem;color:#c4c9e0;font-weight:500;flex:1}
+.ov-stat-right{font-size:.7rem;color:#555d7a;white-space:nowrap}
+.ov-stat-expand{background:none;border:none;color:#555d7a;cursor:pointer;font-size:.68rem}
+.ov-concepts-list{padding-left:12px;padding-top:6px;display:flex;flex-direction:column;gap:4px}
+.ov-concept-row{display:flex;align-items:center;gap:8px}
+.ov-concept-name{font-size:.7rem;color:#7a80a0;flex:1}
+.ov-review-badge{font-size:.6rem;font-weight:700;padding:1px 8px;border-radius:99px;background:#1a1f3a;border:1px solid #2e3560;color:#818cf8}
+/* scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#0f1117}
+::-webkit-scrollbar-thumb{background:#2a2f4a;border-radius:99px}
+@media(max-width:700px){.split-layout{flex-direction:column}.sidebar{width:100%;max-height:180px}}
+</style>
+</head>
+<body>
+<div class="app-header">
+  <h1>Corporate Governance Study Hub</h1>
+  <p>CBS · 2nd Semester · Exam-oriented</p>
+</div>
+<div class="tab-nav">
+  <button class="tab-btn active" id="tbtn-keywords" onclick="switchTab('keywords',this)">📚 Keywords</button>
+  <button class="tab-btn" id="tbtn-overviews" onclick="switchTab('overviews',this)">🗂 Overviews</button>
+  <button class="tab-btn" id="tbtn-theories" onclick="switchTab('theories',this)">🔬 Theories</button>
+  <button class="tab-btn" id="tbtn-stats" onclick="switchTab('stats',this)">📊 Statistics</button>
+</div>
+
+<!-- FEATURE 1: KEYWORDS -->
+<div id="tab-keywords" class="tab-content active">
+  <div class="split-layout">
+    <div class="sidebar">
+      <div class="sidebar-title">Lectures</div>
+      <div class="sidebar-actions">
+        <button class="sb-btn" onclick="selectAll('kw')">All</button>
+        <button class="sb-btn" onclick="deselectAll('kw')">None</button>
+      </div>
+      <div id="groups-kw"></div>
+    </div>
+    <div class="main-area" id="main-kw"></div>
+  </div>
+</div>
+
+<!-- FEATURE 2: OVERVIEWS -->
+<div id="tab-overviews" class="tab-content">
+  <div class="overview-layout">
+    <div class="ov-selector" id="ov-selector"></div>
+    <div id="ov-card-area"></div>
+  </div>
+</div>
+
+<!-- FEATURE 3: THEORIES -->
+<div id="tab-theories" class="tab-content">
+  <div class="split-layout">
+    <div class="sidebar">
+      <div class="sidebar-title">Topics</div>
+      <div class="sidebar-actions">
+        <button class="sb-btn" onclick="selectAll('th')">All</button>
+        <button class="sb-btn" onclick="deselectAll('th')">None</button>
+      </div>
+      <div id="groups-th"></div>
+    </div>
+    <div class="main-area" id="main-th"></div>
+  </div>
+</div>
+
+<!-- FEATURE 4: STATISTICS -->
+<div id="tab-stats" class="tab-content">
+  <div class="stats-layout" id="stats-layout"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════
+const LECTURES_DATA=[
+{id:1,title:"L1 – Introduction to CG",cards:[
+{id:"l1_1",term:"Corporate governance",def:"Concerns how firms are directed and controlled through relationships between management, boards, owners and stakeholders."},
+{id:"l1_2",term:"Directed and controlled",def:"A classic CG formulation: governance determines both the strategic direction of the firm AND control over decisions."},
+{id:"l1_3",term:"Shleifer & Vishny (1997) definition",def:"Corporate governance is about how suppliers of finance assure themselves of getting a return on their investment."},
+{id:"l1_4",term:"OECD definition",def:"CG distributes rights and responsibilities among boards, managers, shareholders and stakeholders and sets rules for corporate decision-making."},
+{id:"l1_5",term:"Stakeholder perspective",def:"CG is not only about owners, but also about how value creation is distributed among managers, employees, creditors, society and customers."},
+{id:"l1_6",term:"Limited liability firm",def:"A corporate form where investors can normally lose only their invested capital, making capital raising easier."},
+{id:"l1_7",term:"Separation of ownership and control",def:"Arises when owners do not manage the firm themselves but hire professional managers — the key governance problem."},
+{id:"l1_8",term:"Berle & Means (1932)",def:"Classic work showing how large public corporations created distance between owners and management, laying the foundation for agency theory."},
+{id:"l1_9",term:"Principal",def:"The party that owns the resources or has the claim to returns — typically a shareholder or investor."},
+{id:"l1_10",term:"Agent",def:"The party that acts on behalf of the principal — typically a manager, CEO or board member."},
+{id:"l1_11",term:"Agency problem",def:"Occurs when an agent can maximize personal utility at the expense of the principal due to divergent interests and information asymmetry."},
+{id:"l1_12",term:"Information asymmetry",def:"Occurs when the agent knows more than the principal, making monitoring and contracting more difficult and costly."},
+{id:"l1_13",term:"Agency costs",def:"Costs caused by conflicts of interest between principals and agents: monitoring expenditures, bonding/incentives, and residual loss."},
+{id:"l1_14",term:"Monitoring expenditures",def:"Costs of control such as board oversight, auditing, reporting, general meetings and shareholder activism."},
+{id:"l1_15",term:"Bonding expenditures",def:"Costs of tying the agent's interests to the principal's — bonuses, shares, options or performance pay."},
+{id:"l1_16",term:"Residual loss",def:"Value loss that remains even after monitoring and incentives because decisions are still imperfect."},
+{id:"l1_17",term:"Jensen & Meckling (1976)",def:"Central agency theory paper defining monitoring costs, bonding costs, residual loss and the firm as a nexus of contracts."},
+{id:"l1_18",term:"Homo Economicus",def:"The assumption that people are rational, individualistic, opportunistic and seek to maximize their own utility."},
+{id:"l1_19",term:"Rule of man",def:"Governance problems arise because people do not automatically act morally in others' interests — everyone acts in rational self-interest."},
+{id:"l1_20",term:"Coase (1937) – The Nature of the Firm",def:"Explains the make-or-buy choice: firms exist when internal coordination is cheaper than repeated market transactions."},
+{id:"l1_21",term:"Type I agency problem",def:"Conflict between shareholders and managers — especially in dispersed ownership with strong managers and weak owners."},
+{id:"l1_22",term:"Type II agency problem",def:"Conflict between controlling shareholders and minority shareholders — especially in concentrated ownership."},
+{id:"l1_23",term:"Type III agency problem",def:"Conflict between shareholders and stakeholders such as employees, creditors, the environment or society."},
+{id:"l1_24",term:"Corporate governance mechanisms",def:"Tools that reduce agency costs: law, boards, AGMs, auditors, executive compensation, and stakeholder pressure."},
+{id:"l1_25",term:"Shareholder value",def:"A governance principle where management's primary objective is to maximize owners' economic value."},
+{id:"l1_26",term:"Fiduciary duty",def:"The duty of boards and managers to act loyally in the interests of the company and its shareholders."},
+{id:"l1_27",term:"Unicorn",def:"A startup valued above USD 1 billion; illustrates how good CG and capital access can support high-growth firms."}
+]},
+{id:2,title:"L2 – Agency Problems & Mechanisms",cards:[
+{id:"l2_1",term:"Interest divergence",def:"Occurs when principal and agent have different goals even though they cooperate on the same project."},
+{id:"l2_2",term:"Adverse selection",def:"A pre-contract information problem where the agent has hidden information before the relationship begins."},
+{id:"l2_3",term:"Hidden information",def:"Information available to the agent but not observable to the principal before or during the relationship."},
+{id:"l2_4",term:"Moral hazard",def:"A post-contract problem where the agent can take hidden actions (slack, misuse of resources) that the principal cannot observe."},
+{id:"l2_5",term:"Hidden action",def:"Agent behavior after the contract — shirking, misuse of resources or self-dealing — invisible to the principal."},
+{id:"l2_6",term:"Risk sharing",def:"Making the agent a co-owner so they share both upside and downside with the principal, aligning incentives."},
+{id:"l2_7",term:"Double trust problem",def:"Innovator fears investor will steal the idea; investor fears innovator will waste the money. Requires strong legal institutions to resolve."},
+{id:"l2_8",term:"Cooter & Schaefer (2011) – Solomon's Knot",def:"Property rights, contract rights and corporate law unite ideas and capital by reducing the double trust problem."},
+{id:"l2_9",term:"Property rights",def:"The right to use, earn from, sell and control a resource. Strong property rights reduce opportunism."},
+{id:"l2_10",term:"Contract rights",def:"Legal rights that make agreements enforceable, reducing adverse selection and moral hazard."},
+{id:"l2_11",term:"Incomplete contracts",def:"Contracts cannot foresee all future situations — law, boards and governance fill the gaps."},
+{id:"l2_12",term:"Corporate law",def:"Provides default rules, fills contract gaps and protects investors, minorities and weaker parties."},
+{id:"l2_13",term:"Nexus of contracts",def:"The firm viewed as a network of contracts among owners, managers, employees, customers and creditors — not an entity in itself."},
+{id:"l2_14",term:"Limited liability",def:"No owner is personally liable for the firm's actions; investors cannot lose more than their investment."},
+{id:"l2_15",term:"Free transferability",def:"Shares can be freely sold, creating an exit option and increasing investors' willingness to invest."},
+{id:"l2_16",term:"Perpetual life",def:"The corporation continues independently of individual owners' life, death or exit."},
+{id:"l2_17",term:"Dispersed ownership",def:"Many small shareholders without one controlling owner; creates Type I problems, free-rider problems, and strong managers."},
+{id:"l2_18",term:"Concentrated ownership",def:"One or a few large owners have control; reduces Type I problems but can create Type II problems."},
+{id:"l2_19",term:"Free-rider problem",def:"Small shareholders benefit from monitoring but have weak incentives to pay for it themselves."},
+{id:"l2_20",term:"Collective action problem",def:"Many small owners find it difficult to coordinate action, even when collective monitoring could improve the firm."},
+{id:"l2_21",term:"Private benefits of control",def:"Benefits a controlling owner receives beyond proportional cash-flow rights — prestige, control, tunneling."},
+{id:"l2_22",term:"Control-enhancing mechanisms",def:"Structures giving more voting power than cash-flow rights: dual-class shares, pyramids, voting caps."},
+{id:"l2_23",term:"Dual-class shares",def:"Share classes with different voting rights, often used to preserve founder or family control."},
+{id:"l2_24",term:"Pyramid ownership",def:"Control through chains of holding companies; small capital stake can provide large voting control."},
+{id:"l2_25",term:"Morck, Wolfenzon & Yeung (2005)",def:"Family control without corresponding capital stakes can create entrenchment, lower innovation and worse resource allocation."},
+{id:"l2_26",term:"Path dependency theory",def:"National CG systems become locked in by historical power structures and political interests."},
+{id:"l2_27",term:"Hard law",def:"Binding rules, prohibitions and mandatory actions in national law and EU directives."},
+{id:"l2_28",term:"Soft law",def:"Non-binding governance codes based on comply-or-explain rather than mandatory requirements."},
+{id:"l2_29",term:"Comply or explain",def:"Companies must either follow a governance code or publicly explain why they deviate from it."},
+{id:"l2_30",term:"Annual general meeting (AGM)",def:"Shareholders' formal arena for electing the board, approving accounts, dividends, auditors and major decisions."},
+{id:"l2_31",term:"Auditor",def:"An independent control function assessing whether financial statements are free from material misstatements."},
+{id:"l2_32",term:"Executive compensation",def:"Incentives (bonuses, options, restricted stock) designed to align managerial behavior with shareholder interests."},
+{id:"l2_33",term:"Stakeholder pressure",def:"Formal or informal control from employees, customers, media, NGOs, regulators and society."},
+{id:"l2_34",term:"Naming and shaming",def:"A social sanction where media or organizations pressure firms through public criticism — a soft governance mechanism."},
+{id:"l2_35",term:"Tunneling",def:"Non-arm's-length transactions where a controlling shareholder transfers assets or profits out of the firm for personal gain."}
+]},
+{id:3,title:"L3 – Nordic CG",cards:[
+{id:"l3_1",term:"Nordic model",def:"Combines capitalism, welfare, stakeholderism, individualism and high social trust in small open economies."},
+{id:"l3_2",term:"Small worlds",def:"Nordic networks where information travels short distances, norm-breaking has social costs, and trust reduces transaction costs."},
+{id:"l3_3",term:"High trust",def:"Social trust makes contracts, monitoring and cooperation cheaper, and supports low corruption."},
+{id:"l3_4",term:"Nordic puzzle",def:"Theory predicts blockholders and control locks should harm capital markets — yet Nordic markets perform strongly."},
+{id:"l3_5",term:"Strong minority protection",def:"The Nordics have concentrated ownership but relatively low expropriation and strong legal minority shareholder protection."},
+{id:"l3_6",term:"Owner identity in Denmark",def:"Industrial foundations play a central role (Novo Nordisk Foundation, Carlsberg Foundation, A.P. Møller)."},
+{id:"l3_7",term:"Owner identity in Norway",def:"The state is a central owner in many large companies."},
+{id:"l3_8",term:"Owner identity in Sweden",def:"Families and business spheres (Wallenberg/Investor) are central owners."},
+{id:"l3_9",term:"Foundation ownership",def:"Self-owned, purpose-driven, perpetual. Provides long-term, stable control without personal profit distribution."},
+{id:"l3_10",term:"State ownership",def:"Combines a long-term perspective with public-policy orientation, regulation and accountability requirements."},
+{id:"l3_11",term:"One-share-one-vote",def:"Voting rights follow capital ownership proportionally. Dual-class shares deviate from this principle."},
+{id:"l3_12",term:"Controlling owner advantages",def:"Stable long-term ownership, better monitoring, less free-riding, and less need for extreme performance pay."},
+{id:"l3_13",term:"Controlling owner risks",def:"Type II problems: expropriation, tunneling, entrenchment and related-party transactions."},
+{id:"l3_14",term:"Shareholder Rights Directive II (2017)",def:"Requires active ownership policies, voting reporting, say-on-pay and engagement with related-party transactions."},
+{id:"l3_15",term:"Nordic board model",def:"Board between general meeting and executive management; non-executive directors and short information distances."},
+{id:"l3_16",term:"Exit vs. voice",def:"Anglo-Saxon: exit (sell shares, market discipline). Nordic: voice (active ownership, AGMs, direct engagement)."},
+{id:"l3_17",term:"Roe (1994, 2003)",def:"CG systems are shaped by politics, especially social democracy, labor power and stakeholder protection, limiting shareholder concentration."},
+{id:"l3_18",term:"Corruption control",def:"Low corruption functions as a governance mechanism by reducing opportunism and political rent-seeking."}
+]},
+{id:4,title:"L4 – Corporate Ownership",cards:[
+{id:"l4_1",term:"Ownership (three rights)",def:"Usus (right to use), Usus fructus (right to profit), Abusus (right to control/sell). Together define full ownership."},
+{id:"l4_2",term:"Corporate veil",def:"Legal separation between company and owners, protecting shareholders from personal liability."},
+{id:"l4_3",term:"Piercing the corporate veil",def:"Exceptional case where owners can be held responsible for the company's actions despite limited liability."},
+{id:"l4_4",term:"Bell-shaped ownership relation",def:"Too little concentration: weak monitoring. Too much: private benefits and Type II costs. Optimal is in between."},
+{id:"l4_5",term:"Best owner principle",def:"The best owner is the one that creates the highest long-term value at the lowest total ownership and contracting costs."},
+{id:"l4_6",term:"Multiple voting rights shares",def:"One class of shares carries more votes per share than others — a control-enhancing mechanism."},
+{id:"l4_7",term:"Loyalty shares",def:"Shares that provide extra voting rights after a longer holding period — known especially from France."},
+{id:"l4_8",term:"Golden shares",def:"Special shares (often held by the state) that provide veto or control rights in strategic companies."},
+{id:"l4_9",term:"Cross-shareholdings",def:"Companies own shares in each other, locking in control structures and protecting against hostile takeovers."},
+{id:"l4_10",term:"Keiretsu",def:"Japanese corporate groups with close ownership and bank relationships (Mitsubishi, Mitsui)."},
+{id:"l4_11",term:"Chaebol",def:"Korean family/group-based conglomerates (Samsung, Hyundai, LG) with complex pyramidal ownership."},
+{id:"l4_12",term:"Asset specificity",def:"Investments tailored to one relationship create dependence and risk of opportunism — affects best owner choice."},
+{id:"l4_13",term:"Investor ownership",def:"Easy capital access, lower risk aversion and focus on financial value creation."},
+{id:"l4_14",term:"Bank ownership",def:"Banks control firms; internalizes financing functions but is illegal in the US and Nordic countries."},
+{id:"l4_15",term:"Government ownership",def:"State owns firms for political goals: low prices, employment, secure supply, or market-failure correction."},
+{id:"l4_16",term:"Passive institutional investors",def:"Index investors holding market-weighted portfolios with weak incentives for active monitoring of individual firms."},
+{id:"l4_17",term:"Sovereign wealth funds",def:"State investment funds investing national wealth globally, often from oil or foreign exchange revenues."},
+{id:"l4_18",term:"Industrial foundation",def:"Self-owning foundation controlling a company, often with a long-term purpose and limited profit distribution."},
+{id:"l4_19",term:"Non-contractable quality model",def:"Foundation/non-profit ownership creates trust when customers cannot evaluate quality and the producer could otherwise lower it."},
+{id:"l4_20",term:"La Porta et al. (1998/1999)",def:"Legal origin and investor protection shape capital markets and ownership concentration. Dispersed ownership is NOT the global norm — most firms worldwide are controlled by families or the state."},
+{id:"l4_21",term:"Common law vs. Civil law",def:"Common law (UK, US): case-based, strongest investor protection. Scandinavian civil law: codified but strong enforcement quality compensates for weaker formal protections."}
+]},
+{id:5,title:"L5 – Family/Foundation & Life Cycle",cards:[
+{id:"l5_1",term:"Owner identity continuum",def:"Owners range from short-term activists/hedge funds to long-term foundations and families — identity shapes governance behavior."},
+{id:"l5_2",term:"Founder control",def:"The founder retains decision power to protect vision, culture and risk willingness."},
+{id:"l5_3",term:"Risk aversion in family firms",def:"Families may reject profitable projects because their wealth is concentrated in one firm."},
+{id:"l5_4",term:"Entrenchment",def:"Managers or owners stay in power too long and are difficult to replace, even when performance is poor."},
+{id:"l5_5",term:"Succession problem",def:"Generational transfer creates risk of incompetence, conflict, nepotism and lower performance."},
+{id:"l5_6",term:"Regression toward the mean",def:"A founder's children are statistically less likely to have the same exceptional abilities as the founder."},
+{id:"l5_7",term:"Nepotism",def:"Family members receive positions because of relationships rather than competence."},
+{id:"l5_8",term:"Bennedsen et al. (2007) – Inside the Family Firm",def:"Danish study using gender of first-born as IV: family CEO succession causes at least 4–12% decline in OROA profitability."},
+{id:"l5_9",term:"Firm life cycle stages",def:"Startup → Growth → Maturity → Decline/Restructuring. Governance needs change at each stage."},
+{id:"l5_10",term:"Startup stage governance",def:"Concentrated ownership among founders, angels, VCs. Board focuses on resources, networking and advice."},
+{id:"l5_11",term:"Growth stage governance",def:"More dispersed ownership; board combines resources, networking, monitoring, governance and risk management."},
+{id:"l5_12",term:"Maturity stage governance",def:"Often institutional/public ownership; CEO often non-founder; board focuses on monitoring and compliance."},
+{id:"l5_13",term:"Decline/restructuring stage governance",def:"PE or institutional owners enter; board focuses on crisis management, cost-cutting and asset sales."},
+{id:"l5_14",term:"Board fit",def:"Board composition should match the firm's life cycle, business model, ownership, CEO type and incentive needs."},
+{id:"l5_15",term:"Villalonga & Amit (2006)",def:"Family firms are only more valuable when the founder is still active CEO/Chairman. Descendants and CEMs destroy value."},
+{id:"l5_16",term:"Pagano, Panetta & Zingales (1998)",def:"Firms go public NOT mainly to fund growth, but to rebalance balance sheets and reduce leverage after expansion. Operating performance typically declines post-IPO."},
+{id:"l5_17",term:"Altruism model",def:"Non-profit/foundation ownership explained by a desire for good service, employee welfare and social value."},
+{id:"l5_18",term:"Wasserman (2006)",def:"Founders may accept lower compensation to preserve control and vision (control vs. wealth trade-off in startups)."}
+]},
+{id:6,title:"L6 – Board Structure & Performance",cards:[
+{id:"l6_1",term:"Triad of formal authority sources",def:"National company law, corporate charters/statutes, and mandates from shareholders at the general meeting."},
+{id:"l6_2",term:"Fiduciary duty (three duties)",def:"Duty of Loyalty (firm interest first), Duty of Care (informed and diligent decisions), Duty of Fair Dealing (no exploitation of position)."},
+{id:"l6_3",term:"Business Judgment Rule",def:"'Double-edged shield': protects board members when decisions are informed and in good faith (good), but can protect even poor decisions (bad)."},
+{id:"l6_4",term:"Fama & Jensen (1983) board roles",def:"Management: initiates (1) and implements (3). Board: ratifies (2) and monitors (4). Board = apex of decision control in complex organizations."},
+{id:"l6_5",term:"Board's comparative advantage",def:"Boards monitor better than dispersed shareholders: formal authority, information access and power to replace executives."},
+{id:"l6_6",term:"Stewardship theory",def:"Managers are not necessarily selfish — boards can work as advisors/partners rather than pure monitors."},
+{id:"l6_7",term:"Resource dependence theory",def:"Boards provide external resources: networks, legitimacy, finance, information and business relationships."},
+{id:"l6_8",term:"Board composition",def:"Number of directors, types (exec/non-exec), CEO duality, political connections, co-determination, personal characteristics."},
+{id:"l6_9",term:"Board independence",def:"Independent from: employee ties, business relationships, remuneration links, family ties, cross-directorships, single significant owner, or 9+ years tenure."},
+{id:"l6_10",term:"CEO Duality",def:"CEO and chair combined. Advantage: faster decisions. Disadvantage: weaker monitoring independence."},
+{id:"l6_11",term:"Behavioral Board Theory",def:"Board decisions affected by: overconfidence, fundamental attribution error, confirmation bias, groupthink, conformity bias, status quo bias."},
+{id:"l6_12",term:"Co-determination thresholds",def:"Denmark: 35+ employees. Norway: 30+ employees (⅓ board). Sweden: 25+ employees (2 board members)."},
+{id:"l6_13",term:"Board Committees",def:"Audit (financial supervision), Nomination (two models), Remuneration (CEO/exec pay), ESG, Technology."},
+{id:"l6_14",term:"Board capture",def:"Board becomes too influenced by CEO/management, reducing independence and monitoring quality."},
+{id:"l6_15",term:"Hermalin & Weisbach (1998)",def:"CEO ability/tenure shapes board independence over time. Successful CEOs gain power over board composition — formal structure and real power diverge."},
+{id:"l6_16",term:"Sarbanes-Oxley",def:"US CG law strengthening audit committee requirements and financial reporting oversight after major accounting scandals."},
+{id:"l6_17",term:"Director-based vs. shareholder-based nomination",def:"Director-based (Denmark): board proposes candidates. Shareholder-based (Sweden/Norway): largest owners propose."}
+]},
+{id:7,title:"L7 – Board Diversity & Life Cycle",cards:[
+{id:"l7_1",term:"Homo-sociality",def:"The social reflex to associate with and nominate people similar to existing members — main driver of board homogeneity."},
+{id:"l7_2",term:"Old boys' network",def:"Informal male-dominated board networks that reproduce similar candidates and limit access for women and outsiders."},
+{id:"l7_3",term:"Tokenism",def:"Hiring one woman mainly to fulfill societal expectation — typically has no real board influence."},
+{id:"l7_4",term:"Twokenism",def:"Hiring two women to signal exceeding the minimum — still may not create real board influence."},
+{id:"l7_5",term:"Critical mass theory",def:"A minority group needs sufficient numbers (≥3) before it can influence board discussion and decisions without being marginalized."},
+{id:"l7_6",term:"Pipeline problem",def:"Claim that few women are appointed because too few are qualified — challenged by evidence that qualified women exist but aren't selected equally."},
+{id:"l7_7",term:"Structural gatekeeping",def:"Board recruitment filters through elite networks, Copenhagen location, age and CEO/second-in-command experience."},
+{id:"l7_8",term:"Norwegian quota law",def:"Norway introduced 40% female board quota in 2003 (mandatory 2006). First mover globally."},
+{id:"l7_9",term:"Directive (EU) 2022/2381",def:"Large EU-listed companies must have 40% non-exec or 33% all-director positions held by underrepresented sex by 30 June 2026."},
+{id:"l7_10",term:"Adams & Funk (2011)",def:"Swedish study: female board members are less power-oriented, more stakeholder-oriented and independent. Challenges risk-aversion stereotype."},
+{id:"l7_11",term:"Ahern & Dittmar (2012)",def:"Norway's quota caused ~3.54% avg industry-adjusted decline in firm value. Less experienced boards → less effective monitoring."},
+{id:"l7_12",term:"Torchia et al. (2011)",def:"Three women needed for critical mass. 1–2 women have no significant effect on organizational innovation."},
+{id:"l7_13",term:"Life-cycle perspective on board work",def:"Board structure and roles should change as the firm moves through startup, growth, maturity and decline/restructuring."},
+{id:"l7_14",term:"Coles, Daniel & Naveen (2008)",def:"Board structure should fit firm characteristics. Complex/leveraged firms benefit from larger advisory boards; R&D-heavy firms from more insider knowledge."},
+{id:"l7_15",term:"Bhagat & Bolton (2008)",def:"Board stock ownership is the most robust governance measure. Board independence negatively related to current operating performance."}
+]},
+{id:8,title:"L8 – CEO Pay & Succession",cards:[
+{id:"l8_1",term:"Dysfunctional market for top executives",def:"CEO pay is hard to price efficiently: effort disconnected from firm success, long lags, weak principals, CEO influence on pay-setting, globalization."},
+{id:"l8_2",term:"Pay-performance sensitivity",def:"How much CEO wealth changes per $1,000 change in shareholder value. Jensen & Murphy (1990): only ~$3.25 — very weak incentive link."},
+{id:"l8_3",term:"Behavioral agency theory (Pepper & Gore)",def:"CEOs respond to loss aversion, fairness/inequity aversion, hyperbolic discounting and intrinsic motivation. Strong incentives can crowd out intrinsic motivation."},
+{id:"l8_4",term:"Managerial power theory",def:"High CEO pay reflects CEO influence over boards and the pay-setting process, not only optimal incentives. (Bebchuk, Fried & Walker, 2002)"},
+{id:"l8_5",term:"Outrage costs model",def:"Excessive pay is limited by fear of shareholder, media or public backlash — limits rent extraction."},
+{id:"l8_6",term:"Camouflage model",def:"Rent extraction is hidden inside complicated or apparently legitimate compensation structures to avoid outrage."},
+{id:"l8_7",term:"Bebchuk & Fried (2004)",def:"Book-length argument that executive pay often reflects managerial power and governance failure — 'pay without performance.'"},
+{id:"l8_8",term:"Anglo-American financial influence (Oxelheim & Randøy 2005)",def:"Anglo-American cross-listing or board members increase Nordic CEO pay by 47–68%. Tougher monitoring = higher risk premium demanded."},
+{id:"l8_9",term:"Nordic CEO pay model",def:"Lower and less variable than US/UK; shaped by concentrated ownership, stronger boards, equality norms."},
+{id:"l8_10",term:"Jensen & Murphy (1990)",def:"Cash compensation rises ~2.2 cents per $1,000 in shareholder wealth; stock options ~14.5 cents. Largest incentives from stock, not cash."},
+{id:"l8_11",term:"CEO succession process",def:"Three stages: Assessment → CEO change (planned/unplanned) → Onboarding. Board's most important task."},
+{id:"l8_12",term:"Tournament model (CEO succession)",def:"Internal executives compete for promotion; CEO position acts as the prize — creates incentives but also internal rivalry."},
+{id:"l8_13",term:"CEO mandate types",def:"Turnaround (rapid external change), Continuation (stability), Transformation (long-term strategic change), Evolution (gradual development)."},
+{id:"l8_14",term:"Board independence and CEO turnover",def:"More independent boards are more likely to replace underperforming CEOs."},
+{id:"l8_15",term:"Option repricing",def:"Firms reprice underwater options downward, protecting managers from downside risk. Evidence of managerial power — weakens ex-ante incentives."}
+]},
+{id:9,title:"L9 – Private Equity",cards:[
+{id:"l9_1",term:"PE business model",def:"General partner (PE firm): manages investments, receives fees + carry (20% of returns above hurdle). Limited partners: provide capital, receive returns."},
+{id:"l9_2",term:"PE investment process",def:"5 stages: Sourcing → Screening → Due diligence/transaction → Holding period → Exit."},
+{id:"l9_3",term:"PE value creation (3 types)",def:"1. Financial engineering (leverage, tax shields), 2. Governance engineering (active ownership, monitoring), 3. Operational engineering (industry expertise)."},
+{id:"l9_4",term:"VC vs. PE",def:"VC: early-stage, high uncertainty, professionalization focus. PE: later-stage, mature firms, restructuring via leverage and governance changes."},
+{id:"l9_5",term:"Samila & Sorenson (2011)",def:"VC increases regional entrepreneurship: doubling VC-funded firms leads to 2.21% more new establishments and 3.78% increase in aggregate income."},
+{id:"l9_6",term:"Poulsen & Thomsen (2012)",def:"PE may destroy value by breaking implicit stakeholder contracts (trust, quality, craftsmanship). Royal Copenhagen case study."},
+{id:"l9_7",term:"Harris, Jenkinson & Kaplan (2014)",def:"US buyout funds outperformed S&P 500 by 20–27% over fund life. VC outperformed in 1990s but underperformed in 2000s. 'Too much money chasing too few deals.'"},
+{id:"l9_8",term:"Braun, Jenkinson & Stoff (2017)",def:"Deal-level analysis: PE performance persistence much weaker than earlier fund-level research suggested. Market has matured."},
+{id:"l9_9",term:"Kaplan & Strömberg (2003) – VC contracts",def:"VC contracts allocate cash-flow rights, board rights, voting rights, liquidation rights. Control rights shift toward investors when performance is poor (state-contingent)."},
+{id:"l9_10",term:"Lerner (1995) – VC oversight",def:"VCs monitor through board seats. VC board presence rises around CEO turnover. Within 5 miles → 47% board membership; 500+ miles → ~22%."},
+{id:"l9_11",term:"LBO (Leveraged Buyout)",def:"Acquisition using 60–90% debt. Forces discipline through debt service, reducing free cash flow and overinvestment (Jensen 1986 link)."},
+{id:"l9_12",term:"Implicit contracts model (PE)",def:"PE may destroy value by breaching unwritten stakeholder agreements that support trust, quality and firm-specific knowledge."}
+]},
+{id:10,title:"L10 – Codes, Regulations & Compliance",cards:[
+{id:"l10_1",term:"CSRD",def:"EU Corporate Sustainability Reporting Directive. Expands NFRD — requires detailed sustainability information (mandatory from May 2026)."},
+{id:"l10_2",term:"Double materiality",def:"Firms must report BOTH how sustainability issues affect the company financially AND how the company affects society/environment."},
+{id:"l10_3",term:"ESRS",def:"European Sustainability Reporting Standards — standardize sustainability reporting under CSRD."},
+{id:"l10_4",term:"EU Taxonomy",def:"EU classification system defining which economic activities count as environmentally sustainable."},
+{id:"l10_5",term:"Do No Significant Harm (DNSH)",def:"Taxonomy principle: an activity helping one environmental objective must not significantly harm the others."},
+{id:"l10_6",term:"GRI / SASB / TCFD",def:"GRI: standardized ESG impacts. SASB: financially material topics by industry. TCFD: climate risk governance/strategy/metrics."},
+{id:"l10_7",term:"Dodd-Frank Act (2010)",def:"US financial regulation post-2008: strengthened governance, say-on-pay, CEO pay disclosure and independent compensation committees."},
+{id:"l10_8",term:"Say on pay",def:"Shareholder vote on executive remuneration — increases transparency and board accountability around CEO pay."},
+{id:"l10_9",term:"Compliance black/grey/white areas",def:"Black: clearly unlawful. Grey: legally uncertain or weakly enforced. White: clearly lawful. Firms operate across all three."},
+{id:"l10_10",term:"Lines of defence model",def:"1st: operational employees. 2nd: compliance/risk functions. 3rd: internal/external auditors. Board = ultimate responsibility."},
+{id:"l10_11",term:"GRC",def:"Governance, Risk and Compliance system — organizes responsibility for legal compliance, risk management and internal control."},
+{id:"l10_12",term:"Whistleblower function",def:"Reporting channel for employees to report misconduct, especially when normal management channels are part of the problem."},
+{id:"l10_13",term:"State capture",def:"Private actors influence laws, rules or institutions for their own benefit — an extreme form of corruption."},
+{id:"l10_14",term:"Nordic CG code differences",def:"Denmark: transparency, long-term, flexible. Sweden: strong active-owner model, shareholder-based nomination. Norway: NUES code, strong shareholder/GM focus."},
+{id:"l10_15",term:"Different agency problems → different regulation",def:"Type I: shareholder rights, incentives, monitoring. Type II: minority protection, disclosure. Type III: stakeholder/labor/creditor protection."},
+{id:"l10_16",term:"Sustainability assurance",def:"External verification of sustainability reporting — makes ESG disclosures more reliable and reduces greenwashing risk."}
+]}
+];
+
+const OVERVIEWS_DATA=[
+{id:"agency",title:"Agency Problem Quick Overview",
+ columns:["Concept","Meaning","Typical Problem / Use","Exam Angle"],
+ rows:[
+  {concept:"Type I",meaning:"Conflict between shareholders and managers",problem:"Dispersed ownership; weak owners and strong managers; free-rider problem",exam:"Board independence, audit committee, AGM, incentive pay, market for corporate control"},
+  {concept:"Type II",meaning:"Conflict between controlling and minority shareholders",problem:"Concentrated ownership; private benefits of control (tunneling, entrenchment)",exam:"Minority protection, independent board, related-party rules, disclosure requirements"},
+  {concept:"Type III",meaning:"Conflict between shareholders and stakeholders",problem:"Externalities, labor conflict, ESG, creditors; profit-maximization vs. job security",exam:"Stakeholder representation, codetermination, regulation, ESG disclosure, media pressure"},
+  {concept:"Family agency problem",meaning:"Family control leads to lower growth, lower innovation, worse resource allocation",problem:"Succession, nepotism, regression to the mean, path dependency",exam:"Bennedsen et al. (2007), Villalonga & Amit (2006), founder vs. descendant distinction"}
+]},
+{id:"mechanisms",title:"Core CG Mechanisms",
+ columns:["Mechanism","Meaning","Typical Problem / Use","Exam Angle"],
+ rows:[
+  {concept:"Law",meaning:"Hard law (mandatory) and soft law (comply-or-explain)",problem:"Reduces opportunism and fills incomplete contracts",exam:"Distinguish hard vs. soft law; legal origin (La Porta); national code differences"},
+  {concept:"Ownership",meaning:"Active owners / blockholders provide monitoring incentives",problem:"Can create Type II problems if controlling owner extracts private benefits",exam:"Concentrated vs. dispersed; Bell-shaped relation; best owner principle"},
+  {concept:"Board",meaning:"Monitoring, advisory and network/resource provision functions",problem:"Board capture, CEO duality, behavioral biases, independence concerns",exam:"Fama & Jensen (1983); stewardship vs. agency vs. resource dependence; board fit"},
+  {concept:"Auditor",meaning:"External accounting control validating financial reporting",problem:"Reduces information asymmetry between management and owners",exam:"Sarbanes-Oxley; audit committee; third line of defence"},
+  {concept:"Compensation",meaning:"Bonus, options and shares align manager incentives with shareholder value",problem:"Can create 'pay without performance' (Bebchuk & Fried); weak pay-performance sensitivity",exam:"Agency theory vs. managerial power vs. behavioral agency theory of pay"},
+  {concept:"Stakeholder pressure",meaning:"Employees, media, NGOs, society create external discipline",problem:"Especially important in Nordic/high-trust systems",exam:"Naming and shaming; culture as CG mechanism; Type III problems"}
+]},
+{id:"ownership",title:"Ownership Identity Quick Overview",
+ columns:["Owner Type","Meaning","Typical Problem / Risk","Exam Angle / Example"],
+ rows:[
+  {concept:"Family / Founder",meaning:"Long-term, loyal, high control; often concentrated ownership",problem:"Risk aversion, succession, nepotism, entrenchment, Type II agency costs",exam:"LEGO, Wallenberg; Bennedsen (2007); Villalonga & Amit (2006)"},
+  {concept:"Foundation",meaning:"Perpetual, purpose-driven, stable ownership without personal owners",problem:"Weak personal incentives for efficiency; can lack dynamism",exam:"Novo Nordisk Foundation, Carlsberg, IKEA; non-contractable quality model"},
+  {concept:"State",meaning:"Strategic/public policy goals; long-term horizon",problem:"Political goals may conflict with efficiency",exam:"Norway state ownership; utilities; government ownership model"},
+  {concept:"Institutional",meaning:"Large capital and professional management; diverse portfolio",problem:"Free-riding, passivity, fiduciary limits, short-termism (index funds)",exam:"Pension funds, mutual funds; SRD II active ownership requirements"},
+  {concept:"Private equity",meaning:"High-powered incentives, concentrated ownership, active restructuring",problem:"Leverage risk, short holding horizon, implicit contract breaches",exam:"Kaplan & Strömberg (2009); 3 PE value creation mechanisms; Poulsen & Thomsen (2012)"}
+]},
+{id:"lifecycle",title:"Corporate Adaptation to Life Cycle",
+ columns:["Stage","Board Role & Structure","Ownership Dynamics","Exam Angle"],
+ rows:[
+  {concept:"Startup",meaning:"Small, founder-dominated board; advisory and networking focused. Monitoring is secondary.",problem:"VC contracts allocate control rights; staged financing; founder vs. investor tension",exam:"Kaplan & Strömberg (2003); Lerner (1995); Wasserman (2006); Hellmann & Puri (2002)"},
+  {concept:"Growth",meaning:"Board expands; adds independent directors; combines monitoring, resources, governance, risk",problem:"Balancing founder control with investor monitoring; IPO timing",exam:"Pagano et al. (1998) — IPO to rebalance balance sheet, not to fund growth"},
+  {concept:"Maturity",meaning:"Mostly independent board; monitoring, compliance, financial reporting",problem:"Free cash flow problem (Jensen 1986); Type I agency costs; empire-building risk",exam:"Jensen (1986); Jensen & Murphy (1990); board independence; CEO succession"},
+  {concept:"Decline / Restructuring",meaning:"Board includes turnaround specialists; crisis management, cost-cutting",problem:"Financial distress shifts control to creditors; insider influence declines",exam:"Gilson (1990); Kaplan & Strömberg (2009) PE buyout; Gilson & Vetsuypens (1993)"}
+]}
+];
+
+const TOPICS_DATA=[
+{id:1,title:"1. Core CG Theories",cards:[
+{id:"t1_1",term:"Agency theory",def:"Explains governance problems as conflicts between principals and agents caused by interest divergence, information asymmetry and rational self-interest."},
+{id:"t1_2",term:"Principal-agent model",def:"A principal delegates authority to an agent who may not act in the principal's best interest."},
+{id:"t1_3",term:"Theory of the firm / Nexus of contracts",def:"The firm is a network of contracts between owners, managers, employees, creditors, customers and society — not an entity in itself. (Jensen & Meckling, 1976)"},
+{id:"t1_4",term:"Transaction cost theory",def:"Firms exist because internal coordination can be cheaper than repeated market transactions. (Coase, 1937)"},
+{id:"t1_5",term:"Separation of ownership and control",def:"Shareholders legally own the firm while professional managers control decisions — the fundamental governance problem. (Berle & Means, 1932)"},
+{id:"t1_6",term:"Homo economicus assumption",def:"People are rational, self-interested, opportunistic and utility-maximizing — the behavioral foundation of agency theory."},
+{id:"t1_7",term:"Adverse selection",def:"Pre-contract problem: one party has hidden information before the relationship begins."},
+{id:"t1_8",term:"Moral hazard",def:"Post-contract problem: agent takes hidden actions after the contract is signed."},
+{id:"t1_9",term:"Incomplete contracts theory",def:"Contracts cannot specify every future situation — governance, law and control rights fill the gaps."},
+{id:"t1_10",term:"Property rights theory",def:"Strong property rights reduce opportunism by clearly defining who can use, profit from and control resources."},
+{id:"t1_11",term:"Control rights theory",def:"Focuses on who gets residual decision rights when contracts cannot specify every future outcome."},
+{id:"t1_12",term:"Double trust problem",def:"Innovator fears idea theft; investor fears money waste. Cooperation between ideas and capital requires strong legal institutions."}
+]},
+{id:2,title:"2. Agency Problem Models",cards:[
+{id:"t2_1",term:"Type I agency problem",def:"Shareholders vs. managers — dominant under dispersed ownership where free-rider problems produce strong managers and weak owners."},
+{id:"t2_2",term:"Type II agency problem",def:"Controlling vs. minority shareholders — dominant under concentrated ownership; risk of tunneling, private benefits and expropriation."},
+{id:"t2_3",term:"Type III agency problem",def:"Shareholders vs. stakeholders (employees, creditors, society, environment) — externalities and interest divergence."},
+{id:"t2_4",term:"Risk-sharing model",def:"Aligns incentives by making the agent share both upside and downside with the principal (e.g., equity pay)."},
+{id:"t2_5",term:"Free-rider problem",def:"Small shareholders benefit from monitoring but have weak individual incentives to pay for it."},
+{id:"t2_6",term:"Collective action problem",def:"Many small owners struggle to coordinate action even when collective monitoring could improve the firm."}
+]},
+{id:3,title:"3. Law, Institutions & National Governance",cards:[
+{id:"t3_1",term:"Path dependency theory",def:"National governance systems become locked in by historical ownership structures, political power and institutional choices."},
+{id:"t3_2",term:"Structural path dependency",def:"Early powerful corporate actors shape ownership structures that later become difficult to change."},
+{id:"t3_3",term:"Rules path dependency",def:"Law develops according to historical political processes and interest-group influence."},
+{id:"t3_4",term:"Culture as CG mechanism",def:"Norms, trust, reputation and social control discipline behavior even without formal law — crucial in Nordic model."},
+{id:"t3_5",term:"Hard law vs. soft law",def:"Hard law: binding, mandatory. Soft law: comply-or-explain, non-binding. Both are governance tools."},
+{id:"t3_6",term:"Comply-or-explain model",def:"Firms either follow governance code recommendations or publicly explain deviations."},
+{id:"t3_7",term:"Exit vs. voice model",def:"Anglo-Saxon: exit (sell shares). Nordic: voice (active ownership, AGMs, direct engagement)."},
+{id:"t3_8",term:"Shareholder value model",def:"The firm should primarily maximize owners' economic value."},
+{id:"t3_9",term:"Stakeholder model",def:"CG should consider not only shareholders but also employees, creditors, customers, society and environment."},
+{id:"t3_10",term:"Nordic corporate governance model",def:"Combines concentrated ownership, active boards, stakeholder orientation, high trust, minority protection and relatively weaker CEOs."},
+{id:"t3_11",term:"Nordic puzzle",def:"Despite control-enhancing mechanisms and stakeholder influence, Nordic markets show high transparency and strong investor protection."},
+{id:"t3_12",term:"Small worlds model",def:"Nordic networks have short information distances, high trust and strong social control — reduces transaction costs."}
+]},
+{id:4,title:"4. Ownership Theories & Models",cards:[
+{id:"t4_1",term:"Best owner principle",def:"The best owner creates the highest long-term value at the lowest total ownership and contracting costs."},
+{id:"t4_2",term:"Bell-shaped ownership concentration model",def:"Too little: weak monitoring. Too much: private benefits and minority expropriation. Optimal somewhere in between."},
+{id:"t4_3",term:"Strong owners–weak managers model",def:"Concentrated ownership gives owners power and incentives to monitor management (Type I reduced)."},
+{id:"t4_4",term:"Strong managers–weak owners model",def:"Dispersed ownership gives managers more power because no single owner controls the firm (Type I worsened)."},
+{id:"t4_5",term:"Control-enhancing mechanisms model",def:"Dual-class shares, pyramids and voting caps allow control with fewer cash-flow rights."},
+{id:"t4_6",term:"Private benefits of control model",def:"Controlling owners receive benefits beyond proportional ownership rights — prestige, tunneling, related-party transactions."},
+{id:"t4_7",term:"Controlling shareholder trade-off model",def:"Controlling owners reduce Type I costs but may create Type II costs through private benefits extraction."},
+{id:"t4_8",term:"Economic entrenchment theory",def:"Powerful families preserve control, reduce innovation and influence politics to protect their position."},
+{id:"t4_9",term:"Canadian disease model",def:"Inherited billionaire wealth and entrenched family control harm growth and innovation at country level. (Morck et al., 1998)"},
+{id:"t4_10",term:"Owner identity continuum",def:"Owners differ by time horizon, incentives and activism — from activist hedge funds to long-term foundations."}
+]},
+{id:5,title:"5. Family, Foundation & Non-Profit Models",cards:[
+{id:"t5_1",term:"Non-contractable quality model",def:"Foundation/non-profit ownership creates trust when customers cannot observe quality and the producer could otherwise lower it."},
+{id:"t5_2",term:"Altruism model",def:"Non-profit or foundation ownership explained by a genuine desire to provide social value or good service."},
+{id:"t5_3",term:"Worker cooperative model",def:"Non-profits may be captured by elite employees seeking benefits through the organization."},
+{id:"t5_4",term:"Regression toward the mean model",def:"Founder descendants are statistically less likely to match the founder's exceptional ability."},
+{id:"t5_5",term:"Family CEO succession model",def:"Family succession reduces firm performance when heirs are less competent than professional managers. (Bennedsen et al., 2007)"},
+{id:"t5_6",term:"Founder effect model",def:"Family firms are only more valuable when the founder is still active — not necessarily because of family control itself. (Villalonga & Amit, 2006)"},
+{id:"t5_7",term:"Family ownership/control/management separation",def:"Family ownership, family control and family management each affect firm value differently — must be analyzed separately."}
+]},
+{id:6,title:"6. Life-Cycle & Ownership Transition Models",cards:[
+{id:"t6_1",term:"Firm life-cycle model",def:"Firms move through startup, growth, maturity and decline/restructuring with different governance needs at each stage."},
+{id:"t6_2",term:"Life-cycle perspective on board work",def:"Board composition and roles should change as the firm moves through its life cycle."},
+{id:"t6_3",term:"Corporate adaptation to life cycle",def:"Governance, ownership and board tasks must adapt as the firm moves from startup through growth and maturity to decline."},
+{id:"t6_4",term:"Board fit model",def:"Board composition should match firm life cycle, ownership, business model, CEO type and incentive needs."},
+{id:"t6_5",term:"IPO motive model",def:"Firms may go public to rebalance finances and reduce leverage after expansion — not primarily to fund growth. (Pagano et al., 1998)"}
+]},
+{id:7,title:"7. Board Theories & Models",cards:[
+{id:"t7_1",term:"Board role model (monitoring/advisory/networking)",def:"Three functions: control (agency view), advice (stewardship view), and resource provision (resource dependence view)."},
+{id:"t7_2",term:"Fama & Jensen decision process model",def:"Management initiates (1) and implements (3); board ratifies (2) and monitors (4). Board = apex of decision control."},
+{id:"t7_3",term:"Agency view of boards",def:"Boards exist mainly to monitor management and reduce Type I agency costs."},
+{id:"t7_4",term:"Stewardship theory",def:"Managers are not necessarily selfish — boards can function as advisors/partners rather than monitors."},
+{id:"t7_5",term:"Resource dependence theory",def:"Boards provide external resources: networks, legitimacy, finance, information and business relationships."},
+{id:"t7_6",term:"Behavioral board theory",def:"Board decisions affected by overconfidence, confirmation bias, groupthink, conformity bias and status quo bias."},
+{id:"t7_7",term:"CEO duality model",def:"CEO and chair combined: faster decisions but weaker monitoring independence."},
+{id:"t7_8",term:"Board capture model",def:"Board becomes too influenced by CEO/management, reducing independence and monitoring quality."},
+{id:"t7_9",term:"CEO-board power dynamics model",def:"CEO influence over board composition increases over time with tenure. (Hermalin & Weisbach, 1998)"},
+{id:"t7_10",term:"Co-determination model",def:"Employees receive formal board seats — stakeholder voice but potentially higher decision-making costs."},
+{id:"t7_11",term:"Board independence model",def:"Independent directors expected to monitor more effectively. But: board independence may not improve operating performance. (Bhagat & Bolton, 2008)"}
+]},
+{id:8,title:"8. Behavioral Theories & Biases",cards:[
+{id:"t8_1",term:"Fundamental attribution error",def:"Over-attribute outcomes to personal traits; underweight situational factors."},
+{id:"t8_2",term:"Confirmation bias",def:"Search for or interpret evidence in ways that confirm existing beliefs."},
+{id:"t8_3",term:"Groupthink",def:"Boards suppress disagreement to preserve harmony, weakening critical monitoring."},
+{id:"t8_4",term:"Conformity bias",def:"Board members follow group opinion instead of challenging it."},
+{id:"t8_5",term:"Status quo bias",def:"Boards prefer existing strategies even when change is clearly needed."},
+{id:"t8_6",term:"Overconfidence bias",def:"Managers or boards overestimate their own judgment, abilities or control over outcomes."}
+]},
+{id:9,title:"9. CEO Succession Models",cards:[
+{id:"t9_1",term:"Tournament theory",def:"Internal executives compete for promotion; CEO position or salary acts as the prize — creates incentives but also rivalry."},
+{id:"t9_2",term:"CEO succession model",def:"Three stages: Assessment → CEO change (planned/unplanned) → Onboarding. Board's most important task."},
+{id:"t9_3",term:"CEO mandate model",def:"Board matches CEO type to firm needs: Turnaround / Continuation / Transformation / Evolution."},
+{id:"t9_4",term:"First 100 days model",def:"Critical early CEO period for setting direction, building legitimacy and making visible strategic changes."}
+]},
+{id:10,title:"10. CEO Pay Theories",cards:[
+{id:"t10_1",term:"Agency theory of CEO pay",def:"CEO pay aligns the CEO with shareholders through incentives: bonuses, shares and options."},
+{id:"t10_2",term:"Pay-performance sensitivity model",def:"How much CEO wealth changes per $1,000 change in shareholder value. (Jensen & Murphy, 1990: ~$3.25 — very weak)"},
+{id:"t10_3",term:"Behavioral agency theory",def:"CEO incentives don't work mechanically — loss aversion, fairness, intrinsic motivation all affect behavior. (Pepper & Gore, 2012)"},
+{id:"t10_4",term:"Managerial power theory",def:"CEO pay reflects CEO influence over boards and pay-setting, not only efficient incentives. (Bebchuk, Fried & Walker, 2002)"},
+{id:"t10_5",term:"Optimal contracting view",def:"CEO pay is designed efficiently to attract talent and align managerial incentives with shareholder value."},
+{id:"t10_6",term:"Rent extraction model",def:"Powerful CEOs extract pay above what shareholders would choose under effective governance."},
+{id:"t10_7",term:"Camouflage model",def:"Rent extraction hidden inside complicated or apparently legitimate compensation structures to avoid outrage costs."},
+{id:"t10_8",term:"Human capital theory of CEO pay",def:"CEO pay reflects scarce skills, international experience and managerial ability."},
+{id:"t10_9",term:"Institutional theory of CEO pay",def:"Pay differences across countries explained by law, culture, norms, ownership and governance systems."},
+{id:"t10_10",term:"Anglo-American financial influence model",def:"Exposure to Anglo-American investors, listings or board members increases CEO pay in Nordic firms. (Oxelheim & Randøy, 2005)"}
+]},
+{id:11,title:"11. Free Cash Flow & Restructuring",cards:[
+{id:"t11_1",term:"Free cash flow theory",def:"Managers in mature firms may waste excess cash (empire-building) unless disciplined by debt, dividends, takeovers or governance. (Jensen, 1986)"},
+{id:"t11_2",term:"Control hypothesis for debt",def:"Debt disciplines managers by forcing cash out of managerial control and reducing overinvestment temptation."},
+{id:"t11_3",term:"Market for corporate control model",def:"Takeovers discipline poorly governed firms by threatening management replacement — a key external governance mechanism."},
+{id:"t11_4",term:"Leveraged buyout (LBO) model",def:"Firms acquired with 60–90% debt and concentrated ownership to increase discipline and returns."}
+]},
+{id:12,title:"12. Private Equity & VC Models",cards:[
+{id:"t12_1",term:"PE value creation model",def:"PE creates value through: 1. Financial engineering (leverage), 2. Governance engineering (active boards), 3. Operational engineering (industry expertise)."},
+{id:"t12_2",term:"Implicit contracts model in PE",def:"PE may destroy value by breaching unwritten stakeholder agreements supporting trust, quality and firm-specific knowledge."},
+{id:"t12_3",term:"PE performance persistence model",def:"Tests whether successful PE managers continue to perform across funds. Braun et al. (2017): persistence much weaker than fund-level research suggests."},
+{id:"t12_4",term:"VC contracting model",def:"VC contracts allocate cash-flow, board, voting, liquidation and control rights under uncertainty. (Kaplan & Strömberg, 2003)"},
+{id:"t12_5",term:"Staged financing model",def:"VC provides capital in rounds to reduce downside risk and reassess performance — a governance tool."},
+{id:"t12_6",term:"State-contingent control rights model",def:"Control shifts toward investors when performance is poor and toward founders when performance is good."},
+{id:"t12_7",term:"VC professionalization model",def:"VC contributes HR policies, stock options, external management and organizational structure. (Hellmann & Puri, 2002)"},
+{id:"t12_8",term:"VC as economic growth mechanism",def:"VC increases entrepreneurship, innovation, employment and regional growth beyond directly funded firms. (Samila & Sorenson, 2011)"}
+]},
+{id:13,title:"13. Board Diversity & Gender Quota Models",cards:[
+{id:"t13_1",term:"Homosociality theory",def:"People associate with and select people similar to themselves — main driver of board homogeneity."},
+{id:"t13_2",term:"Social reflex model",def:"Boards reproduce themselves by nominating candidates similar to existing members."},
+{id:"t13_3",term:"Old boys' network model",def:"Informal male-dominated networks limit access for outsiders and women regardless of qualifications."},
+{id:"t13_4",term:"Pipeline problem model",def:"Low female representation explained as lack of qualified women — challenged by structural barriers evidence."},
+{id:"t13_5",term:"Structural barriers model",def:"Qualified women excluded because recruitment processes and networks favor men — not a qualification gap."},
+{id:"t13_6",term:"Tokenism theory",def:"One minority representative is symbolic and lacks real influence."},
+{id:"t13_7",term:"Critical mass theory",def:"A minority group needs ≥3 members before it can influence board discussion and decisions. (Torchia et al., 2011)"},
+{id:"t13_8",term:"Symbolic inclusion model",def:"Diversity appointments signal legitimacy without changing real power dynamics."},
+{id:"t13_9",term:"Gender quota model",def:"Legal/soft-law minimum gender representation. Norway: 40% mandatory. EU 2022/2381: 40% non-exec or 33% all directors by 2026."}
+]}
+];
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+const state = {
+  kw:{ active:new Set(), expanded:new Set(), deck:[], idx:0, flipped:false,
+       status:{} /* cardId -> 'known'|'needs'|'failed'|undefined */ },
+  th:{ active:new Set(), expanded:new Set(), deck:[], idx:0, flipped:false, status:{} },
+  ov:{ selected:0, shuffled:[], rowIdx:0, step:0,
+       reviews:{} /* 'ovId::conceptName' -> count */ },
+  statsExpanded:{ kw:{}, th:{}, ov:{} }
+};
+LECTURES_DATA.forEach(l=>l.cards.forEach(c=>state.kw.active.add(c.id)));
+TOPICS_DATA.forEach(t=>t.cards.forEach(c=>state.th.active.add(c.id)));
+
+// ═══════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='stats') renderStats();
+}
+
+// ═══════════════════════════════════════════════════
+//  WEIGHTED DECK BUILDER
+// ═══════════════════════════════════════════════════
+function buildDeck(mode){
+  const s=state[mode];
+  const data=mode==='kw'?LECTURES_DATA:TOPICS_DATA;
+  const pool=[];
+  data.forEach(g=>g.cards.forEach(c=>{
+    if(!s.active.has(c.id))return;
+    const st=s.status[c.id];
+    // known=1x, unseen/needs/failed=3x
+    const w=st==='known'?1:3;
+    for(let i=0;i<w;i++)pool.push(c);
+  }));
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  s.deck=pool; s.idx=0; s.flipped=false;
+  renderCard(mode);
+}
+
+// ═══════════════════════════════════════════════════
+//  CARD RENDERER
+// ═══════════════════════════════════════════════════
+function renderCard(mode){
+  const s=state[mode];
+  const el=document.getElementById('main-'+mode);
+  if(s.deck.length===0){
+    el.innerHTML='<div class="deck-empty">No cards selected.<br>Choose lectures/topics in the sidebar.</div>';
+    return;
+  }
+  const card=s.deck[s.idx];
+  const pct=s.deck.length>1?(s.idx/(s.deck.length-1))*100:100;
+  const st=s.status[card.id];
+  const groupLabel=(mode==='kw'?LECTURES_DATA:TOPICS_DATA).find(g=>g.cards.some(c=>c.id===card.id))?.title.split('–')[0].trim()||'';
+  const sbadgeHtml=st?`<span class="status-badge-card sbadge-${st}">${st==='known'?'✓ Known':st==='needs'?'~ Needs Work':'✗ Failed'}</span>`:'';
+  // count stats
+  const total=s.deck.length;
+  const known=Object.values(s.status).filter(v=>v==='known').length;
+  const needs=Object.values(s.status).filter(v=>v==='needs').length;
+  const failed=Object.values(s.status).filter(v=>v==='failed').length;
+  const allCards=(mode==='kw'?LECTURES_DATA:TOPICS_DATA).reduce((a,g)=>a+g.cards.filter(c=>s.active.has(c.id)).length,0);
+  const unseen=allCards-known-needs-failed;
+  el.innerHTML=`
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">${s.idx+1} / ${total}</div>
+    </div>
+    <div class="scene" onclick="flipCard('${mode}')">
+      <div class="card ${s.flipped?'flipped':''}" id="card-${mode}">
+        <div class="card-face card-front">
+          ${sbadgeHtml}
+          <div class="card-lbl-badge">Term</div>
+          <div class="card-term">${card.term}</div>
+          <div class="card-hint">Click to reveal definition</div>
+          <span class="cat-badge">${groupLabel}</span>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-lbl-badge">Definition</div>
+          <div class="card-def">${card.def}</div>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn-nav" onclick="navCard('${mode}',-1)" ${s.idx===0?'disabled':''}>←</button>
+      <button class="btn-known ${st==='known'?'active':''}" onclick="setStatus('${mode}','known')">✓ Got it</button>
+      <button class="btn-needs ${st==='needs'?'active':''}" onclick="setStatus('${mode}','needs')">~ Needs Work</button>
+      <button class="btn-failed ${st==='failed'?'active':''}" onclick="setStatus('${mode}','failed')">✗ Failed</button>
+      <button class="btn-nav" onclick="navCard('${mode}',1)" ${s.idx===s.deck.length-1?'disabled':''}>→</button>
+    </div>
+    <div class="controls">
+      <button class="btn-secondary" onclick="buildDeck('${mode}')">⟳ Reshuffle</button>
+      <button class="btn-danger" onclick="resetAll('${mode}')">Reset All</button>
+    </div>
+    <div class="deck-stats">
+      <div class="stat stat-known"><div class="stat-num">${known}</div><div class="stat-lbl">Known</div></div>
+      <div class="stat stat-needs"><div class="stat-num">${needs}</div><div class="stat-lbl">Needs Work</div></div>
+      <div class="stat stat-failed"><div class="stat-num">${failed}</div><div class="stat-lbl">Failed</div></div>
+      <div class="stat stat-unseen"><div class="stat-num">${unseen}</div><div class="stat-lbl">Unseen</div></div>
+    </div>`;
+}
+
+function flipCard(mode){
+  const s=state[mode]; s.flipped=!s.flipped;
+  const el=document.getElementById('card-'+mode);
+  if(el)el.classList.toggle('flipped',s.flipped);
+}
+
+function navCard(mode,dir){
+  const s=state[mode];
+  s.idx=Math.max(0,Math.min(s.deck.length-1,s.idx+dir));
+  s.flipped=false; renderCard(mode);
+}
+
+function setStatus(mode,status){
+  const s=state[mode];
+  if(!s.deck.length)return;
+  const id=s.deck[s.idx].id;
+  s.status[id]=status;
+  // auto-advance to next card
+  if(s.idx<s.deck.length-1){ s.idx++; s.flipped=false; renderCard(mode); }
+  else{ buildDeck(mode); } // reshuffle with new weights when deck exhausted
+}
+
+function resetAll(mode){
+  state[mode].status={};
+  buildDeck(mode);
+}
+
+// ═══════════════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════════════
+function renderSidebar(mode){
+  const data=mode==='kw'?LECTURES_DATA:TOPICS_DATA;
+  const s=state[mode];
+  const container=document.getElementById('groups-'+mode);
+  container.innerHTML=data.map(group=>{
+    const allC=group.cards.every(c=>s.active.has(c.id));
+    const someC=group.cards.some(c=>s.active.has(c.id));
+    const expanded=s.expanded.has(group.id);
+    return`<div>
+      <div class="group-header">
+        <input type="checkbox" class="group-cb" id="gcb-${mode}-${group.id}"
+          ${allC?'checked':''} onchange="toggleGroup('${mode}',${group.id},this.checked)">
+        <label class="group-name" for="gcb-${mode}-${group.id}">${group.title}</label>
+        <button class="group-expand" onclick="toggleExpand('${mode}',${group.id})">${expanded?'▲':'▼'}</button>
+      </div>
+      ${expanded?`<div class="group-cards">${group.cards.map(c=>`
+        <div class="card-row" onclick="toggleCard('${mode}','${c.id}')">
+          <input type="checkbox" class="card-cb" ${s.active.has(c.id)?'checked':''} onchange="toggleCard('${mode}','${c.id}')" onclick="event.stopPropagation()">
+          <span class="card-lbl">${c.term}</span>
+        </div>`).join('')}</div>`:''}</div>`;
+  }).join('');
+  // fix indeterminate
+  data.forEach(g=>{
+    const cb=document.getElementById(`gcb-${mode}-${g.id}`);
+    if(cb){const all=g.cards.every(c=>s.active.has(c.id));const some=g.cards.some(c=>s.active.has(c.id));cb.indeterminate=some&&!all;}
+  });
+}
+
+function toggleGroup(mode,groupId,checked){
+  const data=mode==='kw'?LECTURES_DATA:TOPICS_DATA;
+  const g=data.find(g=>g.id===groupId);
+  if(!g)return;
+  g.cards.forEach(c=>{if(checked)state[mode].active.add(c.id);else state[mode].active.delete(c.id);});
+  renderSidebar(mode); buildDeck(mode);
+}
+
+function toggleCard(mode,cardId){
+  const s=state[mode];
+  if(s.active.has(cardId))s.active.delete(cardId);else s.active.add(cardId);
+  renderSidebar(mode); buildDeck(mode);
+}
+
+function toggleExpand(mode,groupId){
+  const s=state[mode];
+  if(s.expanded.has(groupId))s.expanded.delete(groupId);else s.expanded.add(groupId);
+  renderSidebar(mode);
+}
+
+function selectAll(mode){
+  const data=mode==='kw'?LECTURES_DATA:TOPICS_DATA;
+  data.forEach(g=>g.cards.forEach(c=>state[mode].active.add(c.id)));
+  renderSidebar(mode); buildDeck(mode);
+}
+
+function deselectAll(mode){
+  state[mode].active.clear();
+  renderSidebar(mode); buildDeck(mode);
+}
+
+// ═══════════════════════════════════════════════════
+//  FEATURE 2: OVERVIEWS
+// ═══════════════════════════════════════════════════
+function initOverviews(){
+  const sel=document.getElementById('ov-selector');
+  sel.innerHTML=OVERVIEWS_DATA.map((ov,i)=>
+    `<button class="ov-btn ${i===0?'active':''}" onclick="selectOverview(${i})">${ov.title}</button>`
+  ).join('');
+  loadOverview(0);
+}
+
+function selectOverview(idx){
+  state.ov.selected=idx;
+  document.querySelectorAll('.ov-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  loadOverview(idx);
+}
+
+function loadOverview(idx){
+  const ov=OVERVIEWS_DATA[idx];
+  const rows=[...ov.rows];
+  for(let i=rows.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]];}
+  state.ov.shuffled=rows; state.ov.rowIdx=0; state.ov.step=0;
+  renderOverviewCard();
+}
+
+function renderOverviewCard(){
+  const {shuffled,rowIdx,step,selected}=state.ov;
+  const ov=OVERVIEWS_DATA[selected];
+  const el=document.getElementById('ov-card-area');
+  if(!shuffled.length){el.innerHTML='';return;}
+  const row=shuffled[rowIdx];
+  const cols=ov.columns;
+  const vals=[row.concept,row.meaning,row.problem,row.exam];
+  const key=`${ov.id}::${row.concept}`;
+  const reviewCount=state.ov.reviews[key]||0;
+  el.innerHTML=`
+    <div class="ov-card">
+      <div class="ov-progress">Concept ${rowIdx+1} of ${shuffled.length} · Reviewed ${reviewCount}×</div>
+      <div class="ov-concept-title">${row.concept}</div>
+      ${vals.slice(1).map((v,i)=>`
+        <div>
+          <div class="ov-step-label">${cols[i+1]}</div>
+          <div class="ov-step-value ${i+1>step?'hidden':''}"
+               onclick="${i+1>step?`revealStep(${i+1})`:''}">
+            ${i+1>step?'Click or press Space / → to reveal':v}
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="ov-controls">
+      ${step<3
+        ?`<button class="btn-reveal" onclick="revealStep(${step+1})">Reveal ${cols[step+1]} →</button>`
+        :`<button class="btn-reveal" onclick="nextOvRow()">${rowIdx<shuffled.length-1?'Next Concept →':'⟳ Restart'}</button>`}
+      ${rowIdx>0?`<button class="btn-ov-back" onclick="prevOvRow()">← Back</button>`:''}
+      <div class="step-dots">
+        ${[1,2,3].map(i=>`<div class="dot ${i<=step?'done':''}"></div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function revealStep(s){state.ov.step=Math.max(state.ov.step,s);renderOverviewCard();}
+
+function nextOvRow(){
+  const {shuffled,rowIdx,selected}=state.ov;
+  const ov=OVERVIEWS_DATA[selected];
+  const row=shuffled[rowIdx];
+  const key=`${ov.id}::${row.concept}`;
+  // count review when fully revealed (step===3) and advancing
+  if(state.ov.step>=3){state.ov.reviews[key]=(state.ov.reviews[key]||0)+1;}
+  if(rowIdx<shuffled.length-1){state.ov.rowIdx++;state.ov.step=0;renderOverviewCard();}
+  else{loadOverview(selected);}
+}
+
+function prevOvRow(){
+  if(state.ov.rowIdx>0){state.ov.rowIdx--;state.ov.step=0;renderOverviewCard();}
+}
+
+// ═══════════════════════════════════════════════════
+//  FEATURE 4: STATISTICS
+// ═══════════════════════════════════════════════════
+function getGroupStats(mode){
+  const data=mode==='kw'?LECTURES_DATA:TOPICS_DATA;
+  const s=state[mode];
+  let total=0,known=0,needs=0,failed=0;
+  const groups=data.map(g=>{
+    let gt=0,gk=0,gn=0,gf=0;
+    const cards=g.cards.filter(c=>s.active.has(c.id));
+    cards.forEach(c=>{
+      gt++;total++;
+      const st=s.status[c.id];
+      if(st==='known'){gk++;known++;}
+      else if(st==='needs'){gn++;needs++;}
+      else if(st==='failed'){gf++;failed++;}
+    });
+    return{title:g.title,total:gt,known:gk,needs:gn,failed:gf,unseen:gt-gk-gn-gf,cards:cards.map(c=>({term:c.term,status:s.status[c.id]||'unseen'}))};
+  }).filter(g=>g.total>0);
+  return{total,known,needs,failed,unseen:total-known-needs-failed,groups};
+}
+
+function sbar(known,needs,failed,unseen,total){
+  if(!total)return'<div class="sbar-wrap"></div>';
+  const p=v=>((v/total)*100).toFixed(1);
+  return`<div class="sbar-wrap">
+    <div class="sbar-known" style="width:${p(known)}%"></div>
+    <div class="sbar-needs" style="width:${p(needs)}%"></div>
+    <div class="sbar-failed" style="width:${p(failed)}%"></div>
+    <div class="sbar-unseen" style="width:${p(unseen)}%"></div>
+  </div>`;
+}
+
+function renderStats(){
+  const el=document.getElementById('stats-layout');
+
+  const renderCardSection=(mode,title)=>{
+    const stats=getGroupStats(mode);
+    const pctKnown=stats.total?Math.round((stats.known/stats.total)*100):0;
+    return`<div class="stats-section">
+      <div class="stats-section-title">${title} <span>${stats.known}/${stats.total} known (${pctKnown}%)</span></div>
+      <div class="sbar-legend">
+        <span class="sbar-key"><span class="sbar-dot" style="background:#4ade80"></span>Known</span>
+        <span class="sbar-key"><span class="sbar-dot" style="background:#fbbf24"></span>Needs Work</span>
+        <span class="sbar-key"><span class="sbar-dot" style="background:#f87171"></span>Failed</span>
+        <span class="sbar-key"><span class="sbar-dot" style="background:#2a2f4a"></span>Unseen</span>
+      </div>
+      ${sbar(stats.known,stats.needs,stats.failed,stats.unseen,stats.total)}
+      ${stats.groups.map(g=>{
+        const exp=state.statsExpanded[mode][g.title];
+        return`<div class="stat-group-row">
+          <div class="stat-group-header" onclick="toggleStatGroup('${mode}','${g.title.replace(/'/g,"\\'")}')">
+            <span class="stat-group-name">${g.title}</span>
+            <span class="stat-group-nums">${g.known}✓ ${g.needs}~ ${g.failed}✗ ${g.unseen}?</span>
+            <button class="stat-group-expand">${exp?'▲':'▼'}</button>
+          </div>
+          ${sbar(g.known,g.needs,g.failed,g.unseen,g.total)}
+          ${exp?`<div class="stat-cards-list">${g.cards.map(c=>`
+            <div class="stat-card-item">
+              <span class="stat-card-name">${c.term}</span>
+              <span class="sbadge sbadge-${c.status}">${c.status==='known'?'✓ Known':c.status==='needs'?'~ Needs':c.status==='failed'?'✗ Failed':'? Unseen'}</span>
+            </div>`).join('')}</div>`:''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  };
+
+  const renderOvSection=()=>{
+    return`<div class="stats-section">
+      <div class="stats-section-title">Overview Progress</div>
+      ${OVERVIEWS_DATA.map(ov=>{
+        const exp=state.statsExpanded.ov[ov.id];
+        const conceptStats=ov.rows.map(r=>({name:r.concept,count:state.ov.reviews[`${ov.id}::${r.concept}`]||0}));
+        const studied=conceptStats.filter(c=>c.count>0).length;
+        const totalReviews=conceptStats.reduce((s,c)=>s+c.count,0);
+        return`<div class="ov-stat-row">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span class="ov-stat-name">${ov.title}</span>
+              <span class="ov-stat-right">${studied}/${ov.rows.length} studied · ${totalReviews} total reviews</span>
+              <button class="ov-stat-expand" onclick="toggleStatGroup('ov','${ov.id}')">${exp?'▲':'▼'}</button>
+            </div>
+            <div class="sbar-wrap" style="height:6px">
+              <div class="sbar-known" style="width:${ov.rows.length?(studied/ov.rows.length*100).toFixed(0):0}%"></div>
+              <div class="sbar-unseen" style="width:${ov.rows.length?((ov.rows.length-studied)/ov.rows.length*100).toFixed(0):0}%"></div>
+            </div>
+            ${exp?`<div class="ov-concepts-list">${conceptStats.map(c=>`
+              <div class="ov-concept-row">
+                <span class="ov-concept-name">${c.name}</span>
+                <span class="ov-review-badge">${c.count}× reviewed</span>
+              </div>`).join('')}</div>`:''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  };
+
+  el.innerHTML=renderCardSection('kw','📚 Keywords Progress')+renderCardSection('th','🔬 Theories & Frameworks Progress')+renderOvSection();
+}
+
+function toggleStatGroup(mode,key){
+  const s=state.statsExpanded[mode];
+  s[key]=!s[key];
+  renderStats();
+}
+
+// ═══════════════════════════════════════════════════
+//  KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  const activeTab=document.querySelector('.tab-content.active')?.id;
+  const mode=activeTab==='tab-keywords'?'kw':activeTab==='tab-theories'?'th':null;
+  if(mode){
+    if(e.key==='ArrowRight')navCard(mode,1);
+    else if(e.key==='ArrowLeft')navCard(mode,-1);
+    else if(e.key===' '){e.preventDefault();flipCard(mode);}
+    else if(e.key==='1')setStatus(mode,'known');
+    else if(e.key==='2')setStatus(mode,'needs');
+    else if(e.key==='3')setStatus(mode,'failed');
+  }
+  if(activeTab==='tab-overviews'){
+    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();
+      if(state.ov.step<3)revealStep(state.ov.step+1);else nextOvRow();}
+    else if(e.key==='ArrowLeft')prevOvRow();
+  }
+});
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+renderSidebar('kw');
+renderSidebar('th');
+buildDeck('kw');
+buildDeck('th');
+initOverviews();
+</script>
+</body>
+</html>
